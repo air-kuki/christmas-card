@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>圣诞贺卡</title>
+  <title>贺卡</title>
   <style>
     :root {
       --ink: #f7f2e7;
@@ -1846,7 +1846,7 @@
 
         if (navigator.share) {
           try {
-            await navigator.share({ title: '圣诞贺卡', text: blessing, url: shareUrl });
+            await navigator.share({ title: '贺卡', text: blessing, url: shareUrl });
             return;
           } catch (error) {
             if (error && error.name === 'AbortError') return;
