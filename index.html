@@ -763,6 +763,119 @@
       line-height: 1.65;
     }
 
+    /* ---------- 微信发送指引 ---------- */
+    .guide {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .3s ease, visibility .3s ease;
+    }
+    .guide.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .guide-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 8, 16, .8);
+      backdrop-filter: blur(8px);
+    }
+    .guide-panel {
+      position: relative;
+      z-index: 1;
+      width: min(520px, 100%);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: 24px 22px 20px;
+      border: 1px solid rgba(255, 221, 160, .38);
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(19, 44, 52, .99), rgba(8, 22, 30, .995));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+      color: #fff4dc;
+    }
+    .guide-arrow {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 214, 130, .38);
+      border-radius: 50%;
+      background: rgba(255, 214, 130, .12);
+      color: #ffe7b0;
+      font-size: 27px;
+      line-height: 1;
+      animation: guideArrow 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes guideArrow {
+      from { transform: translate(0, 0); }
+      to { transform: translate(6px, -6px); }
+    }
+    .guide-title {
+      margin: 0 0 10px;
+      color: #ffe7b0;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .guide-steps {
+      margin: 0 0 16px;
+      padding-left: 20px;
+      color: rgba(255, 244, 220, .88);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .guide-steps li + li { margin-top: 6px; }
+    .guide-steps strong { color: #ffe7b0; }
+    .guide-label {
+      display: block;
+      margin-bottom: 6px;
+      color: rgba(255, 231, 192, .72);
+      font-size: 12px;
+      letter-spacing: .06em;
+    }
+    .guide-link-box {
+      display: block;
+      width: 100%;
+      min-height: 72px;
+      resize: vertical;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 231, 192, .25);
+      border-radius: 12px;
+      outline: none;
+      background: rgba(0, 0, 0, .25);
+      color: #fff4dc;
+      font-family: var(--font-body);
+      font-size: 12px;
+      line-height: 1.55;
+      word-break: break-all;
+    }
+    .guide-link-box:focus { border-color: #ffd47a; }
+    .guide-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .guide-status {
+      min-height: 18px;
+      margin: 10px 0 0;
+      color: rgba(255, 231, 192, .72);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .guide-note {
+      margin: 12px 0 0;
+      color: rgba(255, 231, 192, .48);
+      font-size: 11.5px;
+      line-height: 1.7;
+    }
+
     .toast {
       position: fixed;
       bottom: 26px;
@@ -929,6 +1042,27 @@
     </div>
   </div>
 
+  <div class="guide" id="wechatGuide" role="dialog" aria-modal="true" aria-labelledby="wechatGuideTitle" aria-hidden="true">
+    <div class="guide-backdrop" data-guide-close></div>
+    <div class="guide-panel">
+      <button class="modal-close" id="guideCloseBtn" type="button" aria-label="关闭发送指引">×</button>
+      <div class="guide-arrow" aria-hidden="true">↗</div>
+      <h2 class="guide-title" id="wechatGuideTitle">在微信里发送给朋友</h2>
+      <ol class="guide-steps">
+        <li>点击右上角的 <strong>「···」</strong>，选择 <strong>「发送给朋友」</strong>。修改后的祝福内容已经写进当前链接里。</li>
+        <li>如果没有看到菜单，复制下面的贺卡链接，粘贴到微信聊天发送。</li>
+      </ol>
+      <label class="guide-label" for="guideLink">贺卡链接（长按可全选）</label>
+      <textarea id="guideLink" class="guide-link-box" rows="3" readonly spellcheck="false"></textarea>
+      <div class="guide-actions">
+        <button class="btn primary" id="guideCopyBtn" type="button">复制链接</button>
+        <button class="btn ghost" id="guideCloseBtn2" type="button">关闭</button>
+      </div>
+      <p class="guide-status" id="guideStatus" role="status" aria-live="polite"></p>
+      <p class="guide-note">网页无法直接调起微信的好友选择框；微信内转发请使用右上角「···」→「发送给朋友」，或粘贴已复制的链接。</p>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script id="embedded-card-data" type="application/json"></script>
@@ -941,9 +1075,10 @@
       const STORAGE_KEY = 'christmas-card-data-v1';
       const IS_WECHAT = /MicroMessenger/i.test(navigator.userAgent);
       const IS_HTTP = /^https?:$/.test(location.protocol);
-      const SHARE_HINT = '发送贺卡：手机上会调起系统分享；电脑上会下载可独立打开的贺卡文件。下载后的文件可以直接发给朋友。';
-      const SHARE_HINT_WECHAT_ONLINE = '微信内发送：点右上角「···」→「发送给朋友」，修改内容后链接会自动同步；也可以点「复制分享链接」粘贴给好友。';
-      const SHARE_HINT_WECHAT_LOCAL = '当前是本地文件，微信内无法直接分享链接。请先把页面部署到网上（如 GitHub Pages），再用微信打开分享。';
+      const PUBLIC_BASE_URL = 'https://air-kuki.github.io/christmas-card/';
+      const SHARE_HINT = '发送贺卡：会复制带祝福内容的在线链接（也可调起系统分享）；下载独立贺卡文件请点「下载贺卡文件」。';
+      const SHARE_HINT_WECHAT_ONLINE = '微信内发送：点右上角「···」→「发送给朋友」，修改内容后链接会自动同步；也可以点「发送贺卡」复制链接后粘贴给好友。';
+      const SHARE_HINT_WECHAT_LOCAL = '当前是本地文件，但「发送贺卡」会生成在线贺卡链接（内容已带上）；部署后的页面才能被微信直接打开。';
 
       const els = {
         openBtn: $('#openCardBtn'),
@@ -969,13 +1104,20 @@
         stars: $('#stars'),
         snow: $('#snow'),
         ornaments: $('#ornaments'),
-        embedded: $('#embedded-card-data')
+        embedded: $('#embedded-card-data'),
+        guide: $('#wechatGuide'),
+        guideLink: $('#guideLink'),
+        guideCopyBtn: $('#guideCopyBtn'),
+        guideStatus: $('#guideStatus'),
+        guideCloseBtn: $('#guideCloseBtn'),
+        guideCloseBtn2: $('#guideCloseBtn2')
       };
 
       let currentId = '';
       let toastTimer = null;
       let saveTimer = null;
       let lastFocused = null;
+      let guideLastFocused = null;
       let autoSyncUrl = false;
       let audioCtx = null;
       let musicPlaying = false;
@@ -1141,22 +1283,37 @@
 
       async function copyText(text) {
         try {
-          await navigator.clipboard.writeText(text);
-          return true;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
         } catch {
-          const area = document.createElement('textarea');
-          area.value = text;
-          area.setAttribute('readonly', '');
-          area.style.position = 'fixed';
-          area.style.top = '-1000px';
-          area.style.opacity = '0';
-          document.body.appendChild(area);
-          area.select();
-          let ok = false;
-          try { ok = document.execCommand('copy'); } catch { ok = false; }
-          area.remove();
-          return ok;
+          /* 微信等内嵌浏览器可能拒绝 Clipboard API，改用选区复制 */
         }
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '0';
+        area.style.left = '0';
+        area.style.width = '1px';
+        area.style.height = '1px';
+        area.style.padding = '0';
+        area.style.border = '0';
+        area.style.opacity = '0';
+        area.style.fontSize = '16px';
+        document.body.appendChild(area);
+        try {
+          area.focus();
+          area.select();
+          area.setSelectionRange(0, area.value.length);
+        } catch {
+          /* ignore selection errors */
+        }
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch { ok = false; }
+        area.remove();
+        return ok;
       }
 
       function buildBlessingText(data) {
@@ -1168,7 +1325,12 @@
       }
 
       function buildShareUrl(data) {
-        const url = new URL(location.href);
+        let url;
+        try {
+          url = new URL(IS_HTTP ? location.href : PUBLIC_BASE_URL);
+        } catch {
+          url = new URL(PUBLIC_BASE_URL);
+        }
         url.searchParams.set('card', encodeData(data));
         url.hash = '';
         return url.href;
@@ -1189,6 +1351,11 @@
         if (modal) {
           modal.classList.remove('open');
           modal.setAttribute('aria-hidden', 'true');
+        }
+        const guide = clone.querySelector('#wechatGuide');
+        if (guide) {
+          guide.classList.remove('open');
+          guide.setAttribute('aria-hidden', 'true');
         }
         const body = clone.querySelector('body');
         if (body) body.classList.remove('modal-open');
@@ -1242,9 +1409,31 @@
       function closeCard() {
         els.modal.classList.remove('open');
         els.modal.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('modal-open');
+        if (!els.guide.classList.contains('open')) document.body.classList.remove('modal-open');
         if (lastFocused && typeof lastFocused.focus === 'function') {
           try { lastFocused.focus({ preventScroll: true }); } catch { lastFocused.focus(); }
+        }
+      }
+
+      function openGuide(url) {
+        guideLastFocused = document.activeElement;
+        els.guideLink.value = url;
+        els.guideStatus.textContent = '';
+        els.guideLink.scrollTop = 0;
+        els.guide.classList.add('open');
+        els.guide.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        setTimeout(() => {
+          try { els.guideCopyBtn.focus({ preventScroll: true }); } catch { els.guideCopyBtn.focus(); }
+        }, 260);
+      }
+
+      function closeGuide() {
+        els.guide.classList.remove('open');
+        els.guide.setAttribute('aria-hidden', 'true');
+        if (!els.modal.classList.contains('open')) document.body.classList.remove('modal-open');
+        if (guideLastFocused && typeof guideLastFocused.focus === 'function') {
+          try { guideLastFocused.focus({ preventScroll: true }); } catch { guideLastFocused.focus(); }
         }
       }
 
@@ -1533,8 +1722,43 @@
       });
       els.closeBtn.addEventListener('click', closeCard);
       els.modal.querySelectorAll('[data-close]').forEach(node => node.addEventListener('click', closeCard));
+      els.guideCloseBtn.addEventListener('click', closeGuide);
+      els.guideCloseBtn2.addEventListener('click', closeGuide);
+      els.guide.querySelectorAll('[data-guide-close]').forEach(node => node.addEventListener('click', closeGuide));
+      els.guideLink.addEventListener('focus', () => {
+        try { els.guideLink.select(); } catch { /* ignore */ }
+      });
+      els.guideCopyBtn.addEventListener('click', async () => {
+        const ok = await copyText(els.guideLink.value);
+        els.guideStatus.textContent = ok
+          ? '链接已复制，粘贴到微信聊天即可发送。'
+          : '自动复制失败，请长按上面的链接手动复制。';
+        if (!ok) {
+          try { els.guideLink.focus(); els.guideLink.select(); } catch { /* ignore */ }
+        }
+      });
+      els.guide.addEventListener('keydown', event => {
+        if (event.key !== 'Tab') return;
+        const focusables = Array.from(els.guide.querySelectorAll('button, textarea, a[href]'))
+          .filter(node => !node.disabled && node.getClientRects().length > 0);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && els.modal.classList.contains('open')) closeCard();
+        if (event.key !== 'Escape') return;
+        if (els.guide.classList.contains('open')) {
+          closeGuide();
+          return;
+        }
+        if (els.modal.classList.contains('open')) closeCard();
       });
       els.modal.addEventListener('keydown', event => {
         if (event.key !== 'Tab') return;
@@ -1604,34 +1828,23 @@
         saveLocal(data);
         if (autoSyncUrl) syncShareUrl(data);
 
+        const blessing = buildBlessingText(data);
+        const shareUrl = buildShareUrl(data);
+
         if (IS_WECHAT) {
-          if (!IS_HTTP) {
-            const copied = await copyText(buildBlessingText(data));
-            showToast(copied ? '已复制祝福语。当前是本地文件，微信内无法分享链接，请先部署到网页' : '请先把页面部署到网页后再分享给朋友', 4500);
-            return;
+          if (IS_HTTP) syncShareUrl(data);
+          openGuide(shareUrl);
+          const copied = await copyText(shareUrl);
+          els.guideStatus.textContent = copied
+            ? '链接已复制，可直接粘贴到微信聊天；也可以点右上角「···」→「发送给朋友」。'
+            : '自动复制失败，请长按上面的链接手动复制。';
+          if (!copied) {
+            try { els.guideLink.focus(); els.guideLink.select(); } catch { /* ignore */ }
           }
-          syncShareUrl(data);
-          const copied = await copyText(buildShareUrl(data));
-          showToast(copied ? '已复制贺卡链接，粘贴到微信聊天即可发送' : '复制失败，请点右上角「···」→「发送给朋友」', 4500);
           return;
         }
 
-        const blessing = buildBlessingText(data);
-        const shareUrl = buildShareUrl(data);
-        const html = buildStandaloneHTML(data);
-        const filename = '圣诞贺卡.html';
-        const file = new File([html], filename, { type: 'text/html' });
-
-        try {
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: '圣诞贺卡', text: blessing });
-            return;
-          }
-        } catch (error) {
-          if (error && error.name === 'AbortError') return;
-        }
-
-        if (IS_HTTP && navigator.share) {
+        if (navigator.share) {
           try {
             await navigator.share({ title: '圣诞快乐', text: blessing, url: shareUrl });
             return;
@@ -1640,15 +1853,8 @@
           }
         }
 
-        if (IS_HTTP) {
-          const copied = await copyText(shareUrl);
-          showToast(copied ? '已复制分享链接，发送给朋友吧' : '复制失败，请手动复制链接', 3500);
-          return;
-        }
-
-        downloadHTML(html, filename);
-        const copied = await copyText(blessing);
-        showToast(copied ? '已下载贺卡文件并复制祝福语，发送给朋友吧' : '已下载贺卡文件，发送给朋友即可打开');
+        const copied = await copyText(shareUrl);
+        showToast(copied ? '已复制贺卡链接，发送给朋友吧' : '复制失败，请手动复制链接', 3500);
       });
 
       els.downloadBtn.addEventListener('click', () => {
@@ -1679,9 +1885,7 @@
           showToast('复制失败，请稍后重试');
           return;
         }
-        if (!IS_HTTP) {
-          showToast('已复制链接。本地文件模式下，请改用“下载贺卡文件”发送给朋友', 4000);
-        } else if (IS_WECHAT) {
+        if (IS_WECHAT) {
           showToast('已复制贺卡链接，粘贴到微信聊天即可发送', 4000);
         } else {
           showToast('已复制分享链接');
