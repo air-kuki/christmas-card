@@ -763,6 +763,158 @@
       line-height: 1.65;
     }
 
+    /* ---------- 读完贺卡后的照片圣诞树 ---------- */
+    .photo-entry {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 231, 192, .18);
+    }
+    .photo-entry-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 0; }
+    .photo-entry-title { color: #ffe7b0; font-size: 14px; font-weight: 600; }
+    .photo-entry-note { color: rgba(255, 231, 192, .55); font-size: 11.5px; line-height: 1.5; }
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 72;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .3s ease, visibility .3s ease;
+    }
+    .photo-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .photo-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 8, 16, .82);
+      backdrop-filter: blur(8px);
+    }
+    .photo-panel {
+      position: relative;
+      z-index: 1;
+      width: min(720px, 100%);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: 24px 22px 20px;
+      border: 1px solid rgba(255, 221, 160, .38);
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(19, 44, 52, .99), rgba(8, 22, 30, .995));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+      color: #fff4dc;
+      outline: none;
+    }
+    .photo-kicker {
+      margin-bottom: 6px;
+      color: rgba(255, 224, 160, .72);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .26em;
+    }
+    .photo-title {
+      margin: 0 0 8px;
+      color: #ffe7b0;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .photo-sub {
+      margin: 0;
+      color: rgba(255, 244, 220, .74);
+      font-size: 13px;
+      line-height: 1.75;
+    }
+    .photo-upload {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0 12px;
+      padding: 12px 14px;
+      border: 1px dashed rgba(255, 222, 165, .35);
+      border-radius: 16px;
+      background: rgba(255, 244, 220, .04);
+      transition: border-color .2s, background .2s;
+    }
+    .photo-upload.drag-over {
+      border-color: #ffd47a;
+      background: rgba(255, 214, 130, .1);
+    }
+    .photo-count {
+      margin-left: auto;
+      color: rgba(255, 231, 192, .65);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .photo-tree-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding: 6px 0 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 214, 130, .45) transparent;
+    }
+    .photo-tree {
+      --tile: 28px;
+      --gap: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: fit-content;
+      min-width: 100%;
+      margin: 0 auto;
+    }
+    .photo-tree-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 190px;
+      color: rgba(255, 231, 192, .46);
+      font-size: 13px;
+      line-height: 1.9;
+      text-align: center;
+    }
+    .photo-star {
+      width: calc(var(--tile) * 1.5);
+      height: calc(var(--tile) * 1.5);
+      margin-bottom: calc(var(--tile) * .28);
+      background: linear-gradient(135deg, #fff2b6, #ffd35e 45%, #e99a24);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      filter: drop-shadow(0 0 8px rgba(255, 214, 120, .7));
+    }
+    .photo-rows { display: flex; flex-direction: column; align-items: center; gap: var(--gap); }
+    .photo-row { display: flex; justify-content: center; gap: var(--gap); }
+    .photo-tile {
+      flex: 0 0 auto;
+      width: var(--tile);
+      height: var(--tile);
+      overflow: hidden;
+      border-radius: calc(var(--tile) * .15);
+      background: #0b2d37;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 2px 6px rgba(0, 0, 0, .25);
+    }
+    .photo-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .photo-trunk {
+      width: calc(var(--tile) * 1.25);
+      height: calc(var(--tile) * 1.3);
+      margin-top: var(--gap);
+      border-radius: 3px 3px 6px 6px;
+      background: linear-gradient(90deg, #4a2a1a, #8a5632 50%, #4a2a1a);
+    }
+    .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .photo-note { margin: 12px 0 0; color: rgba(255, 231, 192, .48); font-size: 11.5px; line-height: 1.7; }
+
     /* ---------- 微信发送指引 ---------- */
     .guide {
       position: fixed;
@@ -911,6 +1063,10 @@
       .modal-close { width: 40px; height: 40px; }
       .toast { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
       .music-btn { margin-top: 10px; padding: 7px 12px; font-size: 12.5px; }
+      .photo-panel { padding: 20px 16px 18px; }
+      .photo-title { font-size: 22px; }
+      .photo-entry .btn { flex: 1 1 100%; }
+      .photo-actions .btn { flex: 1 1 auto; }
     }
     @media (max-height: 720px) and (min-width: 781px) {
       .tree { width: clamp(190px, 31vh, 280px); }
@@ -1037,6 +1193,14 @@
             <button id="emailBtn" class="btn ghost" type="button">邮件发送</button>
           </div>
           <p class="share-hint" id="shareHint">发送贺卡：手机上会调起系统分享；电脑上会下载可独立打开的贺卡文件。下载后的文件可以直接发给朋友。</p>
+
+          <div class="photo-entry">
+            <div class="photo-entry-text">
+              <div class="photo-entry-title">读完贺卡了？用照片拼一棵圣诞树</div>
+              <div class="photo-entry-note">最多放入 100 张照片 · 只在本机处理，不会上传</div>
+            </div>
+            <button class="btn primary" id="openPhotoTreeBtn" type="button">放入照片</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1060,6 +1224,31 @@
       </div>
       <p class="guide-status" id="guideStatus" role="status" aria-live="polite"></p>
       <p class="guide-note">网页无法直接调起微信的好友选择框；微信内转发请使用右上角「···」→「发送给朋友」，或粘贴已复制的链接。</p>
+    </div>
+  </div>
+
+  <div class="photo-modal" id="photoTreeModal" role="dialog" aria-modal="true" aria-labelledby="photoTreeTitle" aria-hidden="true">
+    <div class="photo-backdrop" data-photo-close></div>
+    <div class="photo-panel" id="photoPanel" tabindex="-1">
+      <button class="modal-close" id="photoCloseBtn" type="button" aria-label="关闭照片圣诞树">×</button>
+      <div class="photo-kicker">PHOTO CHRISTMAS TREE</div>
+      <h2 class="photo-title" id="photoTreeTitle">用照片拼一棵圣诞树</h2>
+      <p class="photo-sub">从相册或电脑中选择照片，最多 100 张。照片只保存在当前设备，不会上传，也不会随分享链接发送。</p>
+      <div class="photo-upload" id="photoUpload">
+        <input id="photoInput" type="file" accept="image/*" multiple hidden>
+        <button class="btn primary" id="pickPhotosBtn" type="button">选择照片</button>
+        <span class="photo-count" id="photoCount">0 / 100</span>
+      </div>
+      <div class="photo-tree-scroll" id="photoTreeScroll">
+        <div class="photo-tree" id="photoTree">
+          <div class="photo-tree-empty">还没有照片<br>选择照片后，它们会在这里拼成一棵圣诞树</div>
+        </div>
+      </div>
+      <div class="photo-actions">
+        <button class="btn primary" id="savePhotoTreeBtn" type="button" disabled>保存照片树 PNG</button>
+        <button class="btn ghost" id="clearPhotosBtn" type="button" disabled>清空照片</button>
+      </div>
+      <p class="photo-note">最多 100 张。建议选择人物、风景或日常照片，拼出来的圣诞树会更有纪念意义。</p>
     </div>
   </div>
 
@@ -1110,7 +1299,19 @@
         guideCopyBtn: $('#guideCopyBtn'),
         guideStatus: $('#guideStatus'),
         guideCloseBtn: $('#guideCloseBtn'),
-        guideCloseBtn2: $('#guideCloseBtn2')
+        guideCloseBtn2: $('#guideCloseBtn2'),
+        openPhotoTreeBtn: $('#openPhotoTreeBtn'),
+        photoModal: $('#photoTreeModal'),
+        photoPanel: $('#photoPanel'),
+        photoCloseBtn: $('#photoCloseBtn'),
+        photoInput: $('#photoInput'),
+        pickPhotosBtn: $('#pickPhotosBtn'),
+        photoCount: $('#photoCount'),
+        photoUpload: $('#photoUpload'),
+        photoTreeScroll: $('#photoTreeScroll'),
+        photoTree: $('#photoTree'),
+        savePhotoTreeBtn: $('#savePhotoTreeBtn'),
+        clearPhotosBtn: $('#clearPhotosBtn')
       };
 
       let currentId = '';
@@ -1118,6 +1319,11 @@
       let saveTimer = null;
       let lastFocused = null;
       let guideLastFocused = null;
+      let photoItems = [];
+      let photoLayout = null;
+      let photoProcessing = false;
+      let photoLastFocused = null;
+      const MAX_PHOTOS = 100;
       let autoSyncUrl = false;
       let audioCtx = null;
       let musicPlaying = false;
@@ -1359,6 +1565,27 @@
           guide.classList.remove('open');
           guide.setAttribute('aria-hidden', 'true');
         }
+        const photoModal = clone.querySelector('#photoTreeModal');
+        if (photoModal) {
+          photoModal.classList.remove('open');
+          photoModal.setAttribute('aria-hidden', 'true');
+        }
+        const photoTree = clone.querySelector('#photoTree');
+        if (photoTree) {
+          photoTree.classList.remove('has-photos');
+          photoTree.removeAttribute('aria-label');
+          photoTree.style.removeProperty('--tile');
+          photoTree.style.removeProperty('--gap');
+          photoTree.innerHTML = '<div class="photo-tree-empty">还没有照片<br>选择照片后，它们会在这里拼成一棵圣诞树</div>';
+        }
+        const photoCount = clone.querySelector('#photoCount');
+        if (photoCount) photoCount.textContent = '0 / 100';
+        const photoSave = clone.querySelector('#savePhotoTreeBtn');
+        if (photoSave) photoSave.disabled = true;
+        const photoClear = clone.querySelector('#clearPhotosBtn');
+        if (photoClear) photoClear.disabled = true;
+        const photoPick = clone.querySelector('#pickPhotosBtn');
+        if (photoPick) photoPick.disabled = false;
         const body = clone.querySelector('body');
         if (body) body.classList.remove('modal-open');
         const toast = clone.querySelector('#toast');
@@ -1411,7 +1638,7 @@
       function closeCard() {
         els.modal.classList.remove('open');
         els.modal.setAttribute('aria-hidden', 'true');
-        if (!els.guide.classList.contains('open')) document.body.classList.remove('modal-open');
+        if (!els.guide.classList.contains('open') && !els.photoModal.classList.contains('open')) document.body.classList.remove('modal-open');
         if (lastFocused && typeof lastFocused.focus === 'function') {
           try { lastFocused.focus({ preventScroll: true }); } catch { lastFocused.focus(); }
         }
@@ -1433,9 +1660,380 @@
       function closeGuide() {
         els.guide.classList.remove('open');
         els.guide.setAttribute('aria-hidden', 'true');
-        if (!els.modal.classList.contains('open')) document.body.classList.remove('modal-open');
+        if (!els.modal.classList.contains('open') && !els.photoModal.classList.contains('open')) document.body.classList.remove('modal-open');
         if (guideLastFocused && typeof guideLastFocused.focus === 'function') {
           try { guideLastFocused.focus({ preventScroll: true }); } catch { guideLastFocused.focus(); }
+        }
+      }
+
+      /* ---------- 读完贺卡后：用照片拼圣诞树 ---------- */
+      function openPhotoTree() {
+        photoLastFocused = document.activeElement;
+        els.photoModal.classList.add('open');
+        els.photoModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        renderPhotoTree();
+        setTimeout(() => {
+          try { els.photoPanel.focus({ preventScroll: true }); } catch { els.photoPanel.focus(); }
+          updatePhotoTreeScale();
+        }, 260);
+      }
+
+      function closePhotoTree() {
+        els.photoModal.classList.remove('open');
+        els.photoModal.setAttribute('aria-hidden', 'true');
+        if (!els.modal.classList.contains('open') && !els.guide.classList.contains('open')) document.body.classList.remove('modal-open');
+        if (photoLastFocused && typeof photoLastFocused.focus === 'function') {
+          try { photoLastFocused.focus({ preventScroll: true }); } catch { photoLastFocused.focus(); }
+        }
+      }
+
+      function computePhotoRows(count) {
+        if (count <= 0) return [];
+        const rowCount = Math.max(1, Math.ceil(Math.sqrt(count)));
+        const capacities = Array.from({ length: rowCount }, (_, i) => 2 * i + 1);
+        const totalCap = rowCount * rowCount;
+        const rows = capacities.map(cap => Math.max(1, Math.round(cap * count / totalCap)));
+        let sum = rows.reduce((total, value) => total + value, 0);
+        for (let i = rows.length - 1; i >= 0 && sum > count; i--) {
+          while (sum > count && rows[i] > 1) {
+            rows[i]--;
+            sum--;
+          }
+        }
+        for (let i = rows.length - 1; i >= 0 && sum < count; i--) {
+          while (sum < count && rows[i] < capacities[i]) {
+            rows[i]++;
+            sum++;
+          }
+        }
+        return rows;
+      }
+
+      function updatePhotoTreeScale() {
+        if (!photoLayout || !els.photoTree || !els.photoTreeScroll) return;
+        const availableWidth = els.photoTreeScroll.clientWidth;
+        if (!availableWidth) return;
+        const maxCount = Math.max(1, photoLayout.maxCount);
+        const gap = availableWidth < 380 ? 2 : 4;
+        let tile = Math.floor((availableWidth - 8 - gap * (maxCount - 1)) / maxCount);
+        tile = Math.max(16, Math.min(62, tile));
+        els.photoTree.style.setProperty('--tile', tile + 'px');
+        els.photoTree.style.setProperty('--gap', gap + 'px');
+      }
+
+      function renderPhotoTree() {
+        if (!els.photoTree) return;
+        const count = photoItems.length;
+        photoLayout = null;
+        els.photoCount.textContent = count + ' / ' + MAX_PHOTOS;
+        els.photoTree.classList.remove('has-photos');
+        els.photoTree.removeAttribute('aria-label');
+        els.photoTree.style.removeProperty('--tile');
+        els.photoTree.style.removeProperty('--gap');
+        els.photoTree.innerHTML = '';
+        els.clearPhotosBtn.disabled = count === 0;
+        els.savePhotoTreeBtn.disabled = count === 0;
+        els.pickPhotosBtn.disabled = photoProcessing || count >= MAX_PHOTOS;
+
+        if (count === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'photo-tree-empty';
+          empty.innerHTML = '还没有照片<br>选择照片后，它们会在这里拼成一棵圣诞树';
+          els.photoTree.appendChild(empty);
+          return;
+        }
+
+        const rows = computePhotoRows(count);
+        photoLayout = { rows, maxCount: Math.max(...rows) };
+        const star = document.createElement('div');
+        star.className = 'photo-star';
+        star.setAttribute('aria-hidden', 'true');
+        const rowsEl = document.createElement('div');
+        rowsEl.className = 'photo-rows';
+        let index = 0;
+        for (const rowCount of rows) {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'photo-row';
+          for (let i = 0; i < rowCount; i++) {
+            const item = photoItems[index++];
+            if (!item) break;
+            const tile = document.createElement('div');
+            tile.className = 'photo-tile';
+            const img = document.createElement('img');
+            img.src = item.url;
+            img.alt = '';
+            img.draggable = false;
+            img.loading = 'lazy';
+            tile.appendChild(img);
+            rowEl.appendChild(tile);
+          }
+          rowsEl.appendChild(rowEl);
+        }
+        const trunk = document.createElement('div');
+        trunk.className = 'photo-trunk';
+        trunk.setAttribute('aria-hidden', 'true');
+        els.photoTree.append(star, rowsEl, trunk);
+        els.photoTree.classList.add('has-photos');
+        els.photoTree.setAttribute('aria-label', '由 ' + count + ' 张照片拼成的圣诞树');
+        updatePhotoTreeScale();
+      }
+
+      function createThumbnail(file) {
+        return new Promise((resolve, reject) => {
+          const objectUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const maxSide = 512;
+              const iw = img.naturalWidth || img.width || 1;
+              const ih = img.naturalHeight || img.height || 1;
+              const scale = Math.min(1, maxSide / Math.max(iw, ih));
+              const w = Math.max(1, Math.round(iw * scale));
+              const h = Math.max(1, Math.round(ih * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) throw new Error('canvas unavailable');
+              ctx.fillStyle = '#0b2d37';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              canvas.toBlob(blob => {
+                URL.revokeObjectURL(objectUrl);
+                if (!blob) {
+                  reject(new Error('thumbnail failed'));
+                  return;
+                }
+                resolve(URL.createObjectURL(blob));
+              }, 'image/jpeg', 0.86);
+            } catch (error) {
+              URL.revokeObjectURL(objectUrl);
+              reject(error);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error('image load failed'));
+          };
+          img.src = objectUrl;
+        });
+      }
+
+      async function addPhotoFiles(files) {
+        if (photoProcessing) {
+          showToast('正在处理照片，请稍候');
+          return;
+        }
+        const allFiles = Array.from(files || []);
+        if (!allFiles.length) return;
+        const imageFiles = allFiles.filter(file => file && typeof file.type === 'string' && file.type.startsWith('image/'));
+        if (!imageFiles.length) {
+          showToast('请选择图片文件');
+          return;
+        }
+        const remaining = MAX_PHOTOS - photoItems.length;
+        if (remaining <= 0) {
+          showToast('最多只能放入 100 张照片');
+          return;
+        }
+        const accepted = imageFiles.slice(0, remaining);
+        if (imageFiles.length > remaining) {
+          showToast('最多 100 张，已忽略多余的 ' + (imageFiles.length - remaining) + ' 张照片');
+        }
+        photoProcessing = true;
+        els.pickPhotosBtn.disabled = true;
+        els.photoCount.textContent = '处理中 0 / ' + accepted.length;
+        const results = new Array(accepted.length).fill(null);
+        let cursor = 0;
+        let processed = 0;
+        let failed = 0;
+        const worker = async () => {
+          while (cursor < accepted.length) {
+            const index = cursor++;
+            try {
+              results[index] = await createThumbnail(accepted[index]);
+            } catch {
+              failed++;
+            }
+            processed++;
+            els.photoCount.textContent = '处理中 ' + processed + ' / ' + accepted.length;
+          }
+        };
+        let added = 0;
+        try {
+          await Promise.all(Array.from({ length: Math.min(4, accepted.length) }, () => worker()));
+          results.forEach(url => {
+            if (url) {
+              photoItems.push({ url });
+              added++;
+            }
+          });
+        } finally {
+          photoProcessing = false;
+          renderPhotoTree();
+        }
+        if (failed) {
+          showToast('已添加 ' + added + ' 张照片，' + failed + ' 张无法读取');
+        } else if (added) {
+          showToast('已添加 ' + added + ' 张照片');
+        }
+      }
+
+      function clearPhotos() {
+        if (!photoItems.length) return;
+        photoItems.forEach(item => {
+          try { URL.revokeObjectURL(item.url); } catch { /* ignore */ }
+        });
+        photoItems = [];
+        photoLayout = null;
+        renderPhotoTree();
+        showToast('已清空照片');
+      }
+
+      function roundedRectPath(ctx, x, y, width, height, radius) {
+        const r = Math.min(radius, width / 2, height / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + width - r, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+        ctx.lineTo(x + width, y + height - r);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+        ctx.lineTo(x + r, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function loadCanvasImage(url) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('image load failed'));
+          img.src = url;
+        });
+      }
+
+      async function savePhotoTreeImage() {
+        if (!photoItems.length || !photoLayout || photoProcessing) return;
+        const button = els.savePhotoTreeBtn;
+        const originalLabel = button.textContent;
+        button.disabled = true;
+        button.textContent = '生成中…';
+        try {
+          const images = await Promise.all(photoItems.map(item => loadCanvasImage(item.url)));
+          const rows = photoLayout.rows;
+          const maxCount = photoLayout.maxCount;
+          const tile = 84;
+          const gap = 8;
+          const padX = 40;
+          const padTop = 40;
+          const padBottom = 36;
+          const starSize = tile * 1.35;
+          const rowBlockHeight = rows.length * tile + (rows.length - 1) * gap;
+          const trunkWidth = tile * 1.25;
+          const trunkHeight = tile * 1.3;
+          const contentWidth = maxCount * tile + (maxCount - 1) * gap;
+          const width = Math.max(contentWidth + padX * 2, 520);
+          const height = padTop + starSize + tile * 0.25 + rowBlockHeight + gap + trunkHeight + padBottom;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(width);
+          canvas.height = Math.round(height);
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('canvas unavailable');
+          const background = ctx.createLinearGradient(0, 0, width, height);
+          background.addColorStop(0, '#071e2e');
+          background.addColorStop(1, '#0d3240');
+          ctx.fillStyle = background;
+          ctx.fillRect(0, 0, width, height);
+          const glow = ctx.createRadialGradient(width / 2, height * 0.45, 30, width / 2, height * 0.45, height * 0.62);
+          glow.addColorStop(0, 'rgba(38, 150, 110, .28)');
+          glow.addColorStop(1, 'rgba(7, 30, 46, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, width, height);
+
+          const starCx = width / 2;
+          const starCy = padTop + starSize / 2;
+          const outer = starSize / 2;
+          const inner = outer * 0.45;
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const radius = i % 2 === 0 ? outer : inner;
+            const angle = -Math.PI / 2 + i * Math.PI / 5;
+            const px = starCx + Math.cos(angle) * radius;
+            const py = starCy + Math.sin(angle) * radius;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = '#ffd35e';
+          ctx.shadowColor = 'rgba(255, 214, 120, .85)';
+          ctx.shadowBlur = 22;
+          ctx.fill();
+          ctx.restore();
+
+          let y = padTop + starSize + tile * 0.25;
+          let index = 0;
+          for (const rowCount of rows) {
+            const rowWidth = rowCount * tile + (rowCount - 1) * gap;
+            let x = (width - rowWidth) / 2;
+            for (let i = 0; i < rowCount; i++) {
+              const img = images[index++];
+              const iw = img.naturalWidth || img.width || 1;
+              const ih = img.naturalHeight || img.height || 1;
+              ctx.save();
+              roundedRectPath(ctx, x, y, tile, tile, 11);
+              ctx.clip();
+              const scale = Math.max(tile / iw, tile / ih);
+              const sw = tile / scale;
+              const sh = tile / scale;
+              const sx = (iw - sw) / 2;
+              const sy = (ih - sh) / 2;
+              ctx.drawImage(img, sx, sy, sw, sh, x, y, tile, tile);
+              ctx.restore();
+              ctx.save();
+              roundedRectPath(ctx, x, y, tile, tile, 11);
+              ctx.strokeStyle = 'rgba(255, 255, 255, .22)';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              ctx.restore();
+              x += tile + gap;
+            }
+            y += tile + gap;
+          }
+
+          const tx = (width - trunkWidth) / 2;
+          const trunkGradient = ctx.createLinearGradient(tx, 0, tx + trunkWidth, 0);
+          trunkGradient.addColorStop(0, '#4a2a1a');
+          trunkGradient.addColorStop(0.5, '#8a5632');
+          trunkGradient.addColorStop(1, '#4a2a1a');
+          ctx.fillStyle = trunkGradient;
+          roundedRectPath(ctx, tx, y, trunkWidth, trunkHeight, 8);
+          ctx.fill();
+
+          const blob = await new Promise((resolve, reject) => {
+            canvas.toBlob(result => result ? resolve(result) : reject(new Error('png failed')), 'image/png');
+          });
+          downloadBlob(blob, '照片圣诞树.png');
+          showToast('照片圣诞树已保存为 PNG');
+        } catch {
+          showToast('保存失败，请重试');
+        } finally {
+          button.textContent = originalLabel;
+          button.disabled = photoItems.length === 0;
         }
       }
 
@@ -1549,7 +2147,10 @@
       let resizeTimer = null;
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(fixAspectRatios, 120);
+        resizeTimer = setTimeout(() => {
+          fixAspectRatios();
+          if (els.photoModal.classList.contains('open')) updatePhotoTreeScale();
+        }, 120);
       });
 
       /* ---------- 圣诞音乐（Web Audio 合成，无外部音频文件） ---------- */
@@ -1797,6 +2398,58 @@
       els.guideCloseBtn.addEventListener('click', closeGuide);
       els.guideCloseBtn2.addEventListener('click', closeGuide);
       els.guide.querySelectorAll('[data-guide-close]').forEach(node => node.addEventListener('click', closeGuide));
+      els.openPhotoTreeBtn.addEventListener('click', openPhotoTree);
+      els.photoCloseBtn.addEventListener('click', closePhotoTree);
+      els.photoModal.querySelectorAll('[data-photo-close]').forEach(node => node.addEventListener('click', closePhotoTree));
+      els.pickPhotosBtn.addEventListener('click', () => {
+        if (photoProcessing) {
+          showToast('正在处理照片，请稍候');
+          return;
+        }
+        if (photoItems.length >= MAX_PHOTOS) {
+          showToast('最多只能放入 100 张照片');
+          return;
+        }
+        els.photoInput.click();
+      });
+      els.photoInput.addEventListener('change', async () => {
+        const files = Array.from(els.photoInput.files || []);
+        els.photoInput.value = '';
+        await addPhotoFiles(files);
+      });
+      ['dragenter', 'dragover'].forEach(type => {
+        els.photoUpload.addEventListener(type, event => {
+          event.preventDefault();
+          els.photoUpload.classList.add('drag-over');
+        });
+      });
+      ['dragleave', 'drop'].forEach(type => {
+        els.photoUpload.addEventListener(type, event => {
+          event.preventDefault();
+          els.photoUpload.classList.remove('drag-over');
+        });
+      });
+      els.photoUpload.addEventListener('drop', event => {
+        const files = event.dataTransfer ? Array.from(event.dataTransfer.files || []) : [];
+        if (files.length) addPhotoFiles(files);
+      });
+      els.clearPhotosBtn.addEventListener('click', clearPhotos);
+      els.savePhotoTreeBtn.addEventListener('click', savePhotoTreeImage);
+      els.photoModal.addEventListener('keydown', event => {
+        if (event.key !== 'Tab') return;
+        const focusables = Array.from(els.photoModal.querySelectorAll('button, input, [tabindex="0"]'))
+          .filter(node => !node.disabled && node.getClientRects().length > 0);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === els.photoPanel)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
       els.guideLink.addEventListener('focus', () => {
         try { els.guideLink.select(); } catch { /* ignore */ }
       });
@@ -1826,6 +2479,10 @@
       });
       document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
+        if (els.photoModal.classList.contains('open')) {
+          closePhotoTree();
+          return;
+        }
         if (els.guide.classList.contains('open')) {
           closeGuide();
           return;
@@ -2007,6 +2664,7 @@
         if (source) {
           setTimeout(openCard, 650);
         }
+        renderPhotoTree();
         setupAutoStartMusic();
       }
 
