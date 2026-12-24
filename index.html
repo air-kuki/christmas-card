@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>圣诞快乐 · 可编辑圣诞贺卡</title>
+  <title>圣诞贺卡</title>
   <style>
     :root {
       --ink: #f7f2e7;
@@ -935,7 +935,7 @@
     <div class="stage">
       <header class="topline">
         <p class="eyebrow">MERRY CHRISTMAS</p>
-        <h1>圣诞快乐<span class="h1-sub">把温暖装进一张会发光的贺卡</span></h1>
+        <h1>圣诞贺卡<span class="h1-sub">把温暖装进一张会发光的贺卡</span></h1>
         <p class="blessing">愿这个冬天，所有美好都如约而至，愿每一份想念都有回音 ✨</p>
         <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="播放圣诞音乐">
           <span class="music-icon" aria-hidden="true">♪</span>
@@ -1846,7 +1846,7 @@
 
         if (navigator.share) {
           try {
-            await navigator.share({ title: '圣诞快乐', text: blessing, url: shareUrl });
+            await navigator.share({ title: '圣诞贺卡', text: blessing, url: shareUrl });
             return;
           } catch (error) {
             if (error && error.name === 'AbortError') return;
