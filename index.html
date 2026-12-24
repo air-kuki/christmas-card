@@ -1125,6 +1125,8 @@
       let musicMaster = null;
       let musicTimer = null;
       let musicNodes = [];
+      let autoStartActive = true;
+      let autoListeners = [];
 
       function createId() {
         return 'xmas-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -1642,6 +1644,7 @@
       function startMusic() {
         const ctx = ensureAudioContext();
         if (!ctx) return false;
+        if (musicPlaying) return true;
         const master = ctx.createGain();
         master.gain.value = 0.42;
         master.connect(ctx.destination);
@@ -1693,9 +1696,78 @@
         }
       }
 
+      function stopAutoStart() {
+        autoStartActive = false;
+        autoListeners.forEach(item => {
+          try { (item.target || document).removeEventListener(item.type, item.handler, item.options); } catch { /* ignore */ }
+        });
+        autoListeners = [];
+      }
+
+      function tryAutoStartMusic() {
+        if (!autoStartActive || musicPlaying) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) {
+          if (!(window.AudioContext || window.webkitAudioContext)) stopAutoStart();
+          return;
+        }
+        if (ctx.state === 'running') {
+          startMusic();
+          stopAutoStart();
+          return;
+        }
+        try {
+          const result = ctx.resume();
+          if (result && typeof result.then === 'function') {
+            result.then(() => {
+              if (autoStartActive && !musicPlaying && ctx.state === 'running') {
+                startMusic();
+                stopAutoStart();
+              }
+            }).catch(() => {
+              /* 由首次触摸/点击时再次尝试 */
+            });
+          }
+        } catch {
+          /* 由首次触摸/点击时再次尝试 */
+        }
+      }
+
+      function setupAutoStartMusic() {
+        if (!autoStartActive) return;
+        const onGesture = event => {
+          if (!autoStartActive) return;
+          const target = event.target;
+          if (target && typeof target.closest === 'function' && target.closest('#musicBtn')) return;
+          tryAutoStartMusic();
+        };
+        const options = { capture: true, passive: true };
+        ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'].forEach(type => {
+          document.addEventListener(type, onGesture, options);
+          autoListeners.push({ target: document, type, handler: onGesture, options });
+        });
+        const bridge = () => {
+          if (!autoStartActive) return;
+          try {
+            if (window.WeixinJSBridge && typeof window.WeixinJSBridge.invoke === 'function') {
+              window.WeixinJSBridge.invoke('getNetworkType', {}, () => tryAutoStartMusic());
+              return;
+            }
+          } catch {
+            /* fall through */
+          }
+          tryAutoStartMusic();
+        };
+        document.addEventListener('WeixinJSBridgeReady', bridge, false);
+        autoListeners.push({ target: document, type: 'WeixinJSBridgeReady', handler: bridge, options: false });
+        if (window.WeixinJSBridge) setTimeout(bridge, 0);
+        tryAutoStartMusic();
+      }
+
       /* ---------- 事件绑定 ---------- */
       els.openBtn.addEventListener('click', openCard);
       els.musicBtn.addEventListener('click', async () => {
+        stopAutoStart();
         if (musicPlaying) {
           stopMusic();
           return;
@@ -1935,6 +2007,7 @@
         if (source) {
           setTimeout(openCard, 650);
         }
+        setupAutoStartMusic();
       }
 
       init();
