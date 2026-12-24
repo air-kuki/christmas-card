@@ -867,6 +867,7 @@
     .photo-tree {
       --tile: 28px;
       --gap: 4px;
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -899,12 +900,47 @@
       flex: 0 0 auto;
       width: var(--tile);
       height: var(--tile);
+      padding: 0;
+      border: 0;
+      appearance: none;
       overflow: hidden;
       border-radius: calc(var(--tile) * .15);
       background: #0b2d37;
       box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 2px 6px rgba(0, 0, 0, .25);
+      font: inherit;
+      color: inherit;
+      cursor: zoom-in;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
-    .photo-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .photo-tile:focus-visible { outline: 2px solid #ffd47a; outline-offset: 2px; }
+    .photo-tile:not(.flow) { pointer-events: none; }
+    .photo-tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
+    .photo-tile:hover img { transform: scale(1.07); }
+    .photo-tile.flow {
+      animation: photoFloat 3.4s ease-in-out var(--float-delay, 0s) infinite;
+    }
+    .photo-flight {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 73;
+      object-fit: cover;
+      pointer-events: none;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
+      will-change: transform, opacity;
+    }
+    .photo-tree.has-photos::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .16) 50%, transparent 62%);
+      background-size: 240% 100%;
+      animation: photoShine 5.5s linear infinite;
+      pointer-events: none;
+    }
+    .photo-tree.has-photos .photo-star { animation: photoStarPulse 2.6s ease-in-out infinite; }
     .photo-trunk {
       width: calc(var(--tile) * 1.25);
       height: calc(var(--tile) * 1.3);
@@ -912,8 +948,93 @@
       border-radius: 3px 3px 6px 6px;
       background: linear-gradient(90deg, #4a2a1a, #8a5632 50%, #4a2a1a);
     }
+    @keyframes photoFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.04); }
+    }
+    @keyframes photoShine {
+      0% { background-position: 200% 0; }
+      100% { background-position: -100% 0; }
+    }
+    @keyframes photoStarPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(255, 214, 120, .7)); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 14px rgba(255, 214, 120, .95)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .photo-tile.flow,
+      .photo-tree.has-photos::after,
+      .photo-tree.has-photos .photo-star { animation: none; }
+    }
     .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .photo-note { margin: 12px 0 0; color: rgba(255, 231, 192, .48); font-size: 11.5px; line-height: 1.7; }
+
+    .photo-viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 74;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+    .photo-viewer.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .photo-viewer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 8, 16, .9);
+      backdrop-filter: blur(10px);
+    }
+    .photo-viewer-panel {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: min(1000px, 100%);
+      max-height: calc(100vh - 32px);
+      padding: 20px;
+      border: 1px solid rgba(255, 221, 160, .35);
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(19, 44, 52, .99), rgba(8, 22, 30, .995));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+      color: #fff4dc;
+      outline: none;
+    }
+    .photo-viewer-title {
+      margin: 0 42px 12px 0;
+      color: #ffe7b0;
+      font-family: var(--font-display);
+      font-size: 20px;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+    .photo-viewer-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, .35);
+    }
+    .photo-viewer-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: min(72vh, calc(100vh - 220px));
+      object-fit: contain;
+    }
+    .photo-viewer-meta {
+      min-height: 18px;
+      margin: 12px 0 0;
+      color: rgba(255, 231, 192, .68);
+      font-size: 12px;
+      line-height: 1.6;
+      word-break: break-all;
+    }
 
     /* ---------- 微信发送指引 ---------- */
     .guide {
@@ -1067,6 +1188,7 @@
       .photo-title { font-size: 22px; }
       .photo-entry .btn { flex: 1 1 100%; }
       .photo-actions .btn { flex: 1 1 auto; }
+      .photo-viewer-panel { padding: 14px; }
     }
     @media (max-height: 720px) and (min-width: 781px) {
       .tree { width: clamp(190px, 31vh, 280px); }
@@ -1233,7 +1355,7 @@
       <button class="modal-close" id="photoCloseBtn" type="button" aria-label="关闭照片圣诞树">×</button>
       <div class="photo-kicker">PHOTO CHRISTMAS TREE</div>
       <h2 class="photo-title" id="photoTreeTitle">用照片拼一棵圣诞树</h2>
-      <p class="photo-sub">从相册或电脑中选择照片，最多 100 张。照片只保存在当前设备，不会上传，也不会随分享链接发送。</p>
+      <p class="photo-sub">从相册或电脑中选择照片，最多 100 张；不足 100 张时会自动循环铺满整棵树。照片只保存在当前设备，不会上传，也不会随分享链接发送。</p>
       <div class="photo-upload" id="photoUpload">
         <input id="photoInput" type="file" accept="image/*" multiple hidden>
         <button class="btn primary" id="pickPhotosBtn" type="button">选择照片</button>
@@ -1248,7 +1370,17 @@
         <button class="btn primary" id="savePhotoTreeBtn" type="button" disabled>保存照片树 PNG</button>
         <button class="btn ghost" id="clearPhotosBtn" type="button" disabled>清空照片</button>
       </div>
-      <p class="photo-note">最多 100 张。建议选择人物、风景或日常照片，拼出来的圣诞树会更有纪念意义。</p>
+      <p class="photo-note">点击照片可查看大图。最多 100 张，不足 100 张时会自动循环复制；建议选择人物、风景或日常照片。</p>
+    </div>
+  </div>
+
+  <div class="photo-viewer" id="photoViewer" role="dialog" aria-modal="true" aria-labelledby="photoViewerTitle" aria-hidden="true">
+    <div class="photo-viewer-backdrop" data-viewer-close></div>
+    <div class="photo-viewer-panel" role="document">
+      <button class="modal-close" id="photoViewerCloseBtn" type="button" aria-label="关闭图片">×</button>
+      <h2 class="photo-viewer-title" id="photoViewerTitle">查看照片</h2>
+      <div class="photo-viewer-stage"><img id="photoViewerImg" alt=""></div>
+      <p class="photo-viewer-meta" id="photoViewerMeta"></p>
     </div>
   </div>
 
@@ -1311,7 +1443,12 @@
         photoTreeScroll: $('#photoTreeScroll'),
         photoTree: $('#photoTree'),
         savePhotoTreeBtn: $('#savePhotoTreeBtn'),
-        clearPhotosBtn: $('#clearPhotosBtn')
+        clearPhotosBtn: $('#clearPhotosBtn'),
+        photoViewer: $('#photoViewer'),
+        photoViewerCloseBtn: $('#photoViewerCloseBtn'),
+        photoViewerTitle: $('#photoViewerTitle'),
+        photoViewerImg: $('#photoViewerImg'),
+        photoViewerMeta: $('#photoViewerMeta')
       };
 
       let currentId = '';
@@ -1320,10 +1457,15 @@
       let lastFocused = null;
       let guideLastFocused = null;
       let photoItems = [];
+      let photoSlots = [];
       let photoLayout = null;
       let photoProcessing = false;
       let photoLastFocused = null;
+      let photoViewerObjectUrl = null;
+      let photoViewerLastFocused = null;
+      let photoFlightEntries = [];
       const MAX_PHOTOS = 100;
+      const PHOTO_TREE_ROWS = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
       let autoSyncUrl = false;
       let audioCtx = null;
       let musicPlaying = false;
@@ -1586,6 +1728,15 @@
         if (photoClear) photoClear.disabled = true;
         const photoPick = clone.querySelector('#pickPhotosBtn');
         if (photoPick) photoPick.disabled = false;
+        const photoViewer = clone.querySelector('#photoViewer');
+        if (photoViewer) {
+          photoViewer.classList.remove('open');
+          photoViewer.setAttribute('aria-hidden', 'true');
+        }
+        const photoViewerImg = clone.querySelector('#photoViewerImg');
+        if (photoViewerImg) photoViewerImg.removeAttribute('src');
+        const photoViewerMeta = clone.querySelector('#photoViewerMeta');
+        if (photoViewerMeta) photoViewerMeta.textContent = '';
         const body = clone.querySelector('body');
         if (body) body.classList.remove('modal-open');
         const toast = clone.querySelector('#toast');
@@ -1679,7 +1830,18 @@
         }, 260);
       }
 
+      function cancelPhotoFlights() {
+        photoFlightEntries.forEach(entry => {
+          try { entry.animation.cancel(); } catch { /* ignore */ }
+          try { entry.clone.remove(); } catch { /* ignore */ }
+          try { entry.tile.style.opacity = '1'; } catch { /* ignore */ }
+        });
+        photoFlightEntries = [];
+      }
+
       function closePhotoTree() {
+        if (els.photoViewer.classList.contains('open')) closePhotoViewer();
+        cancelPhotoFlights();
         els.photoModal.classList.remove('open');
         els.photoModal.setAttribute('aria-hidden', 'true');
         if (!els.modal.classList.contains('open') && !els.guide.classList.contains('open')) document.body.classList.remove('modal-open');
@@ -1688,26 +1850,56 @@
         }
       }
 
-      function computePhotoRows(count) {
-        if (count <= 0) return [];
-        const rowCount = Math.max(1, Math.ceil(Math.sqrt(count)));
-        const capacities = Array.from({ length: rowCount }, (_, i) => 2 * i + 1);
-        const totalCap = rowCount * rowCount;
-        const rows = capacities.map(cap => Math.max(1, Math.round(cap * count / totalCap)));
-        let sum = rows.reduce((total, value) => total + value, 0);
-        for (let i = rows.length - 1; i >= 0 && sum > count; i--) {
-          while (sum > count && rows[i] > 1) {
-            rows[i]--;
-            sum--;
-          }
+      function openPhotoViewer(slotIndex, trigger) {
+        if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= photoSlots.length) return;
+        const sourceIndex = photoSlots[slotIndex];
+        const item = photoItems[sourceIndex];
+        if (!item) return;
+        photoViewerLastFocused = trigger || document.activeElement;
+        if (photoViewerObjectUrl) {
+          try { URL.revokeObjectURL(photoViewerObjectUrl); } catch { /* ignore */ }
+          photoViewerObjectUrl = null;
         }
-        for (let i = rows.length - 1; i >= 0 && sum < count; i--) {
-          while (sum < count && rows[i] < capacities[i]) {
-            rows[i]++;
-            sum++;
+        let sourceUrl = item.url;
+        try {
+          if (item.file) {
+            photoViewerObjectUrl = URL.createObjectURL(item.file);
+            sourceUrl = photoViewerObjectUrl;
           }
+        } catch {
+          photoViewerObjectUrl = null;
         }
-        return rows;
+        els.photoViewerImg.src = sourceUrl;
+        els.photoViewerImg.alt = item.name ? '照片：' + item.name : '照片';
+        els.photoViewerTitle.textContent = item.name || '查看照片';
+        let meta = '第 ' + (slotIndex + 1) + ' / ' + photoSlots.length + ' 格';
+        if (photoItems.length < photoSlots.length) meta += ' · 由 ' + photoItems.length + ' 张照片循环铺满';
+        if (item.name) meta += ' · 原图：' + item.name;
+        els.photoViewerMeta.textContent = meta;
+        els.photoViewer.classList.add('open');
+        els.photoViewer.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        setTimeout(() => {
+          try { els.photoViewerCloseBtn.focus({ preventScroll: true }); } catch { els.photoViewerCloseBtn.focus(); }
+        }, 220);
+      }
+
+      function closePhotoViewer() {
+        els.photoViewer.classList.remove('open');
+        els.photoViewer.setAttribute('aria-hidden', 'true');
+        if (photoViewerObjectUrl) {
+          try { URL.revokeObjectURL(photoViewerObjectUrl); } catch { /* ignore */ }
+          photoViewerObjectUrl = null;
+        }
+        els.photoViewerImg.removeAttribute('src');
+        els.photoViewerImg.alt = '';
+        els.photoViewerMeta.textContent = '';
+        if (!els.photoModal.classList.contains('open') && !els.modal.classList.contains('open') && !els.guide.classList.contains('open')) {
+          document.body.classList.remove('modal-open');
+        }
+        if (photoViewerLastFocused && typeof photoViewerLastFocused.focus === 'function') {
+          try { photoViewerLastFocused.focus({ preventScroll: true }); } catch { photoViewerLastFocused.focus(); }
+        }
       }
 
       function updatePhotoTreeScale() {
@@ -1724,9 +1916,13 @@
 
       function renderPhotoTree() {
         if (!els.photoTree) return;
+        cancelPhotoFlights();
         const count = photoItems.length;
         photoLayout = null;
-        els.photoCount.textContent = count + ' / ' + MAX_PHOTOS;
+        photoSlots = [];
+        els.photoCount.textContent = count === 0
+          ? '0 / ' + MAX_PHOTOS
+          : (count >= MAX_PHOTOS ? count + ' / ' + MAX_PHOTOS : count + ' 张 → 100 格');
         els.photoTree.classList.remove('has-photos');
         els.photoTree.removeAttribute('aria-label');
         els.photoTree.style.removeProperty('--tile');
@@ -1744,22 +1940,28 @@
           return;
         }
 
-        const rows = computePhotoRows(count);
-        photoLayout = { rows, maxCount: Math.max(...rows) };
+        photoSlots = Array.from({ length: 100 }, (_, index) => index % count);
+        const rows = PHOTO_TREE_ROWS;
+        photoLayout = { rows, maxCount: rows[rows.length - 1] };
         const star = document.createElement('div');
         star.className = 'photo-star';
         star.setAttribute('aria-hidden', 'true');
         const rowsEl = document.createElement('div');
         rowsEl.className = 'photo-rows';
-        let index = 0;
+        let slotIndex = 0;
         for (const rowCount of rows) {
           const rowEl = document.createElement('div');
           rowEl.className = 'photo-row';
           for (let i = 0; i < rowCount; i++) {
-            const item = photoItems[index++];
+            const sourceIndex = photoSlots[slotIndex];
+            const item = photoItems[sourceIndex];
             if (!item) break;
-            const tile = document.createElement('div');
+            const tile = document.createElement('button');
+            tile.type = 'button';
             tile.className = 'photo-tile';
+            tile.dataset.slot = String(slotIndex);
+            tile.dataset.source = String(sourceIndex);
+            tile.setAttribute('aria-label', '查看第 ' + (slotIndex + 1) + ' 格照片' + (item.name ? '：' + item.name : ''));
             const img = document.createElement('img');
             img.src = item.url;
             img.alt = '';
@@ -1767,6 +1969,7 @@
             img.loading = 'lazy';
             tile.appendChild(img);
             rowEl.appendChild(tile);
+            slotIndex++;
           }
           rowsEl.appendChild(rowEl);
         }
@@ -1775,8 +1978,89 @@
         trunk.setAttribute('aria-hidden', 'true');
         els.photoTree.append(star, rowsEl, trunk);
         els.photoTree.classList.add('has-photos');
-        els.photoTree.setAttribute('aria-label', '由 ' + count + ' 张照片拼成的圣诞树');
+        els.photoTree.setAttribute('aria-label', '由 ' + count + ' 张照片循环拼成的 100 格圣诞树');
         updatePhotoTreeScale();
+        setupPhotoFlyIn(rows);
+      }
+
+      function setupPhotoFlyIn(rows) {
+        const tiles = Array.from(els.photoTree.querySelectorAll('.photo-tile'));
+        if (!tiles.length) return;
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion || typeof Element.prototype.animate !== 'function') {
+          tiles.forEach(tile => {
+            tile.style.opacity = '1';
+            tile.classList.add('flow');
+          });
+          return;
+        }
+        const viewportW = window.innerWidth || 390;
+        const viewportH = window.innerHeight || 844;
+        let index = 0;
+        rows.forEach((rowCount, rowIndex) => {
+          for (let col = 0; col < rowCount; col++, index++) {
+            const tile = tiles[index];
+            if (!tile) continue;
+            const rect = tile.getBoundingClientRect();
+            const source = tile.querySelector('img');
+            if (!rect.width || !rect.height || !source || !source.src) {
+              tile.style.opacity = '1';
+              tile.classList.add('flow');
+              continue;
+            }
+            const size = Math.max(rect.width, rect.height);
+            const side = Math.floor(Math.random() * 4);
+            let startX;
+            let startY;
+            if (side === 0) {
+              startX = -size - 80 - Math.random() * 100;
+              startY = Math.random() * viewportH;
+            } else if (side === 1) {
+              startX = viewportW + size + 80 + Math.random() * 100;
+              startY = Math.random() * viewportH;
+            } else if (side === 2) {
+              startX = Math.random() * viewportW;
+              startY = -size - 80 - Math.random() * 100;
+            } else {
+              startX = Math.random() * viewportW;
+              startY = viewportH + size + 80 + Math.random() * 100;
+            }
+            const clone = document.createElement('img');
+            clone.src = source.src;
+            clone.alt = '';
+            clone.className = 'photo-flight';
+            clone.style.width = rect.width + 'px';
+            clone.style.height = rect.height + 'px';
+            clone.style.borderRadius = getComputedStyle(tile).borderRadius;
+            document.body.appendChild(clone);
+            const rotation = Math.random() * 160 - 80;
+            const delay = rowIndex * 45 + col * 8 + Math.round(Math.random() * 100);
+            const duration = 820 + Math.round(Math.random() * 140);
+            const floatDelay = ((rowIndex + col) % 10) * 0.11 + Math.random() * 0.06;
+            tile.style.setProperty('--float-delay', floatDelay.toFixed(2) + 's');
+            tile.style.opacity = '0';
+            const animation = clone.animate([
+              { transform: 'translate(' + startX + 'px, ' + startY + 'px) rotate(' + rotation + 'deg) scale(.25)', opacity: 0 },
+              { opacity: 1, offset: 0.35 },
+              { transform: 'translate(' + rect.left + 'px, ' + rect.top + 'px) rotate(0deg) scale(1)', opacity: 1 }
+            ], { duration, delay, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+            const entry = { clone, animation, tile };
+            photoFlightEntries.push(entry);
+            animation.finished.then(() => {
+              if (clone.isConnected) clone.remove();
+              tile.style.opacity = '1';
+              tile.classList.add('flow');
+              const position = photoFlightEntries.indexOf(entry);
+              if (position !== -1) photoFlightEntries.splice(position, 1);
+            }).catch(() => {
+              if (clone.isConnected) clone.remove();
+              tile.style.opacity = '1';
+              tile.classList.add('flow');
+              const position = photoFlightEntries.indexOf(entry);
+              if (position !== -1) photoFlightEntries.splice(position, 1);
+            });
+          }
+        });
       }
 
       function createThumbnail(file) {
@@ -1863,9 +2147,10 @@
         let added = 0;
         try {
           await Promise.all(Array.from({ length: Math.min(4, accepted.length) }, () => worker()));
-          results.forEach(url => {
+          results.forEach((url, index) => {
             if (url) {
-              photoItems.push({ url });
+              const file = accepted[index];
+              photoItems.push({ url, file, name: file.name || '照片' });
               added++;
             }
           });
@@ -1882,10 +2167,12 @@
 
       function clearPhotos() {
         if (!photoItems.length) return;
+        if (els.photoViewer.classList.contains('open')) closePhotoViewer();
         photoItems.forEach(item => {
           try { URL.revokeObjectURL(item.url); } catch { /* ignore */ }
         });
         photoItems = [];
+        photoSlots = [];
         photoLayout = null;
         renderPhotoTree();
         showToast('已清空照片');
@@ -1933,8 +2220,8 @@
         button.disabled = true;
         button.textContent = '生成中…';
         try {
-          const images = await Promise.all(photoItems.map(item => loadCanvasImage(item.url)));
-          const rows = photoLayout.rows;
+          const sourceImages = await Promise.all(photoItems.map(item => loadCanvasImage(item.url)));
+          const rows = PHOTO_TREE_ROWS;
           const maxCount = photoLayout.maxCount;
           const tile = 84;
           const gap = 8;
@@ -1991,7 +2278,7 @@
             const rowWidth = rowCount * tile + (rowCount - 1) * gap;
             let x = (width - rowWidth) / 2;
             for (let i = 0; i < rowCount; i++) {
-              const img = images[index++];
+              const img = sourceImages[photoSlots[index++]];
               const iw = img.naturalWidth || img.width || 1;
               const ih = img.naturalHeight || img.height || 1;
               ctx.save();
@@ -2435,6 +2722,30 @@
       });
       els.clearPhotosBtn.addEventListener('click', clearPhotos);
       els.savePhotoTreeBtn.addEventListener('click', savePhotoTreeImage);
+      els.photoTree.addEventListener('click', event => {
+        const target = event.target;
+        const tile = target && typeof target.closest === 'function' ? target.closest('.photo-tile') : null;
+        if (!tile) return;
+        const slotIndex = Number(tile.dataset.slot);
+        if (Number.isInteger(slotIndex)) openPhotoViewer(slotIndex, tile);
+      });
+      els.photoViewerCloseBtn.addEventListener('click', closePhotoViewer);
+      els.photoViewer.querySelectorAll('[data-viewer-close]').forEach(node => node.addEventListener('click', closePhotoViewer));
+      els.photoViewer.addEventListener('keydown', event => {
+        if (event.key !== 'Tab') return;
+        const focusables = Array.from(els.photoViewer.querySelectorAll('button, a[href], [tabindex="0"]'))
+          .filter(node => !node.disabled && node.getClientRects().length > 0);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
       els.photoModal.addEventListener('keydown', event => {
         if (event.key !== 'Tab') return;
         const focusables = Array.from(els.photoModal.querySelectorAll('button, input, [tabindex="0"]'))
@@ -2479,6 +2790,10 @@
       });
       document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
+        if (els.photoViewer.classList.contains('open')) {
+          closePhotoViewer();
+          return;
+        }
         if (els.photoModal.classList.contains('open')) {
           closePhotoTree();
           return;
